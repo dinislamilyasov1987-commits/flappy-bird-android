@@ -13,7 +13,7 @@ version = 1.0
 
 requirements = python3,pygame-ce
 p4a.bootstrap = sdl2
-android.arch = arm64-v8a
+android.archs = arm64-v8a
 orientation = portrait
 fullscreen = 1
 
