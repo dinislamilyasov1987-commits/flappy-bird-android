@@ -7,8 +7,9 @@ source.dir = .
 source.include_exts = py,txt
 version = 1.0
 
-requirements = python3,pygame
-
+requirements = python3,pygame-ce
+p4a.bootstrap = sdl2
+android.arch = arm64-v8a
 orientation = portrait
 fullscreen = 1
 
