@@ -1,12 +1,13 @@
-from pythonforandroid.recipe import PythonRecipe
 
-class PygameCERecipe(PythonRecipe):
-    version = "2.5.2"
-    url = "https://github.com/pygame-community/pygame-ce/archive/refs/tags/2.5.2.tar.gz"
+from pythonforandroid.recipes.pygame import Pygame2Recipe
+
+
+class PygameCERecipe(Pygame2Recipe):
+    version = "2.5.0"
+    url = "https://github.com/pygame-community/pygame-ce/archive/refs/tags/{version}.tar.gz"
     name = "pygame-ce"
+    site_packages_name = "pygame-ce"
 
-    depends = ["python3", "sdl2", "sdl2_image", "sdl2_mixer", "sdl2_ttf"]
-
-    call_hostpython_via_targetpython = False
 
 recipe = PygameCERecipe()
+
