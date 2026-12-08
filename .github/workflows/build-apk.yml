@@ -1,10 +1,6 @@
 name: Build Flappy Bird APK
 
 on:
-  w
-name: Build Flappy Bird APK
-
-on:
   workflow_dispatch:
 
 jobs:
