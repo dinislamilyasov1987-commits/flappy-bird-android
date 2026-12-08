@@ -1,6 +1,10 @@
 name: Build Flappy Bird APK
 
 on:
+  w
+name: Build Flappy Bird APK
+
+on:
   workflow_dispatch:
 
 jobs:
@@ -8,9 +12,11 @@ jobs:
     runs-on: ubuntu-22.04
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout project
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
@@ -21,10 +27,7 @@ jobs:
           java-version: "17"
 
       - name: Check Java
-       run: java -version
-       run: |
-          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> $GITHUB_ENV
-          echo "$JAVA_HOME_17_X64/bin" >> $GITHUB_PATH
+        run: java -version
 
       - name: Install tools
         run: |
@@ -39,7 +42,6 @@ jobs:
           cp flappy_bird.py main.py
           mkdir -p p4a-recipes/pygame-ce
           sed -i 's/requirements = python3,pygame/requirements = python3,pygame-ce/' buildozer.spec
-          sed -i '/^requirements =/a p4a.local_recipes = p4a-recipes\np4a.branch = develop' buildozer.spec
 
       - name: Build APK
         run: buildozer android debug
@@ -49,3 +51,4 @@ jobs:
         with:
           name: Flappy-Bird-APK
           path: bin/*.apk
+
