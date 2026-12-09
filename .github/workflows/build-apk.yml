@@ -17,69 +17,70 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Set Java 17
-        uses: actions/setup-java@v5
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
 
-      - name: Install tools
+      - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y git zip unzip openjdk-17-jdk \
-            python3-pip autoconf libtool pkg-config zlib1g-dev \
-            libncurses5-dev libtinfo6 cmake libffi-dev libssl-dev
+          sudo apt-get install -y \
+            git zip unzip autoconf libtool pkg-config \
+            zlib1g-dev libncurses5-dev libtinfo6 cmake \
+            libffi-dev libssl-dev
           pip install buildozer cython==0.29.36
 
-      - name: Configure Android SDK for Buildozer
-        shell: bash
+      - name: Configure SDK
         run: |
-          set -euxo pipefail
-          SDKMANAGER="$(command -v sdkmanager)"
-          SDK_ROOT="$(cd "$(dirname "$SDKMANAGER")/../../.." && pwd)"
+          SDK="$ANDROID_HOME"
+          echo "SDK: $SDK"
+          mkdir -p "$SDK/tools/bin"
+          cat > "$SDK/tools/bin/sdkmanager" <<EOF
+          #!/bin/bash
+          exec "$SDK/cmdline-tools/22.0/bin/sdkmanager" "\$@"
+          EOF
+          chmod +x "$SDK/tools/bin/sdkmanager"
 
-          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
-
-          mkdir -p "$SDK_ROOT/tools/bin"
-          printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$SDKMANAGER" > "$SDK_ROOT/tools/bin/sdkmanager"
-          chmod +x "$SDK_ROOT/tools/bin/sdkmanager"
-
-          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install \
-            "platform-tools" \
-            "platforms;android-35" \
-            "build-tools;35.0.0"
-
-          sed -i "/^\[buildozer\]/i android.sdk_path = $SDK_ROOT" buildozer.spec
+          sed -i '/^\[buildozer\]/i android.sdk_path = '"$SDK" buildozer.spec
           sed -i 's/^android.skip_update = .*/android.skip_update = True/' buildozer.spec
 
-          test -x "$SDK_ROOT/build-tools/35.0.0/aidl"
-          echo "Android SDK готов!"
+          test -x "$SDK/build-tools/35.0.0/aidl"
+          echo "SDK is ready"
 
       - name: Prepare game
-        run: |
-          cp flappy_bird.py main.py
-
-      - name: Check SDK
-        run: |
-          echo "=== Build Tools ==="
-          ls -la "$ANDROID_HOME/build-tools"
-          echo "=== AIDL ==="
-          find "$ANDROID_HOME/build-tools" -name aidl
+        run: cp flappy_bird.py main.py
 
       - name: Build APK
-        run: buildozer android debug
+        run: |
+          set -o pipefail
+          buildozer -v android debug 2>&1 | tee build.log
+
+      - name: Save build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Build-Log
+          path: build.log
+          if-no-files-found: ignore
 
       - name: Save APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: Flappy-Bird-APK
           path: bin/*.apk
+
+
 
 
 
