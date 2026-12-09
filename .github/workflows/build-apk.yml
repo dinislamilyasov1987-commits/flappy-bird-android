@@ -55,6 +55,15 @@ jobs:
           echo "ANDROID_HOME=$HOME/.buildozer/android/platform/android-sdk" >> $GITHUB_ENV
           echo "ANDROID_SDK_ROOT=$HOME/.buildozer/android/platform/android-sdk" >> $GITHUB_ENV
 
+      - name: Check SDK and settings
+        run: |
+          echo "=== Настройка ==="
+          grep -n "android.skip_update" buildozer.spec
+          echo "=== Build Tools ==="
+          ls -la "$HOME/.buildozer/android/platform/android-sdk/build-tools" || true
+          echo "=== AIDL ==="
+          find "$HOME/.buildozer/android/platform/android-sdk/build-tools" -name aidl
+
       - name: Build APK
         run: buildozer android debug
 
