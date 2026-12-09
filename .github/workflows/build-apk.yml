@@ -45,7 +45,6 @@ jobs:
           ln -sf "$CMDLINE_TOOLS/bin/sdkmanager" "$SDK/tools/bin/sdkmanager"
           "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" --licenses </dev/null || true
           "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-
       - name: Prepare game
         run: |
           cp flappy_bird.py main.py
