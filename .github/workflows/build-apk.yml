@@ -42,6 +42,9 @@ jobs:
           mkdir -p p4a-recipes/pygame-ce
           sed -i 's/requirements = python3,pygame/requirements = python3,pygame-ce/' buildozer.spec
 
+      - name: Set Android SDK path
+        run: |
+          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
       - name: Build APK
         run: buildozer android debug
 
