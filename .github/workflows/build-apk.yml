@@ -42,9 +42,11 @@ jobs:
           SDK="$ANDROID_HOME"
           echo "SDK: $SDK"
           mkdir -p "$SDK/tools/bin"
+          SDKMANAGER="$(find "$SDK/cmdline-tools" -type f -name sdkmanager | head -n 1)"
+          test -n "$SDKMANAGER"
           cat > "$SDK/tools/bin/sdkmanager" <<EOF
           #!/bin/bash
-          exec "$SDK/cmdline-tools/22.0/bin/sdkmanager" "\$@"
+          exec "$SDKMANAGER" "\$@"
           EOF
           chmod +x "$SDK/tools/bin/sdkmanager"
 
