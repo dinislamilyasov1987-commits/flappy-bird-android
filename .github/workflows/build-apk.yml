@@ -69,6 +69,8 @@ jobs:
           test -n "$HOSTPY"
 
           "$HOSTPY" -m pip install Cython==3.3.2
+          export PATH="$(dirname "$HOSTPY"):$PATH"
+          "$HOSTPY" -c "import Cython; print(Cython.__version__)"
 
           buildozer -v android debug 2>&1 | tee -a build.log
 
