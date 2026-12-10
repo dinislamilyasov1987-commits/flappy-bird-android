@@ -62,7 +62,15 @@ jobs:
       - name: Build APK
         run: |
           set -o pipefail
-          buildozer -v android debug 2>&1 | tee build.log
+          buildozer -v android debug 2>&1 | tee build.log || true
+
+          HOSTPY=$(find .buildozer -type f -path '*/hostpython3/native-build/root/usr/local/bin/python' | head -n 1)
+          echo "Host Python: $HOSTPY"
+          test -n "$HOSTPY"
+
+          "$HOSTPY" -m pip install Cython==3.3.2
+
+          buildozer -v android debug 2>&1 | tee -a build.log
 
       - name: Save build log
         if: always()
